@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Chương 6 — Tranh chấp lao động và đình công — Nguyên lý quan hệ lao động</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5fa; color: #1c2733; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 22px 10px 8px; }
+  header h1 { font-size: 22px; color: #1f3b63; }
+  header p { color: #5a6b80; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(31,59,99,.08); padding: 20px; margin-top: 14px; }
+  .btn { display: inline-block; border: none; cursor: pointer; background: #1f6fd6; color: #fff; font-size: 16px; font-weight: 600; padding: 12px 22px; border-radius: 10px; }
+  .btn:hover { background: #185cb4; }
+  .btn.ghost { background: #e8eef7; color: #1f3b63; }
+  .btn.ghost:hover { background: #d7e2f2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  label.opt-mode { display: flex; gap: 8px; align-items: center; background: #f2f5fa; border: 2px solid #dbe4f0; border-radius: 10px; padding: 12px 14px; cursor: pointer; flex: 1; min-width: 200px; }
+  label.opt-mode input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .chk input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .progress { height: 10px; background: #e3eaf4; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; }
+  .progress > div { height: 100%; background: #1f6fd6; width: 0%; transition: width .25s; }
+  .meta { font-size: 14px; color: #5a6b80; display: flex; justify-content: space-between; }
+  .qtext { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 12px 0 16px; }
+  .answers { display: grid; gap: 10px; }
+  .ans { text-align: left; width: 100%; background: #f7f9fc; border: 2px solid #dbe4f0; border-radius: 10px; padding: 13px 15px; font-size: 16px; cursor: pointer; line-height: 1.4; color: #1c2733; -webkit-text-fill-color: #1c2733; opacity: 1; }
+  .ans:disabled { opacity: 1; color: #1c2733; -webkit-text-fill-color: #1c2733; }
+  .ans:hover { border-color: #1f6fd6; }
+  .ans.sel { border-color: #1f6fd6; background: #e8f1fd; }
+  .ans.right { border-color: #1d9d55; background: #e5f7ec; }
+  .ans.wrong { border-color: #d63b3b; background: #fdecec; }
+  .ans .tag { font-weight: 700; margin-right: 8px; color: #1f3b63; }
+  .feedback { margin-top: 14px; font-size: 15px; padding: 12px 14px; border-radius: 10px; display: none; }
+  .feedback.ok { display: block; background: #e5f7ec; color: #146c3c; }
+  .feedback.bad { display: block; background: #fdecec; color: #9c2222; }
+  .note { margin-top: 10px; font-size: 13.5px; color: #8a6d1a; background: #fff7dd; border-radius: 8px; padding: 10px 12px; display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-top: 12px; }
+  .grid button { border: 1.5px solid #c9d6e8; background: #fff; border-radius: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .grid button.done { background: #1f6fd6; color: #fff; border-color: #1f6fd6; }
+  .grid button.cur { outline: 3px solid #f2b01e; }
+  .grid button.bad { background: #d63b3b; border-color: #d63b3b; color: #fff; }
+  .score { text-align: center; }
+  .score .big { font-size: 44px; font-weight: 800; color: #1f3b63; }
+  .review { margin-top: 14px; }
+  .review .item { border-top: 1px solid #e3eaf4; padding: 12px 0; }
+  .review .item b { color: #1f3b63; }
+  .yours { color: #d63b3b; } .correct { color: #1d9d55; font-weight: 600; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .mt { margin-top: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Quiz Chương 6 — Tranh chấp lao động và đình công</h1>
+    <p>69 câu trắc nghiệm — làm trực tiếp trên trang này, chấm điểm ngay</p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="screen-start">
+    <h2 style="font-size:18px;margin-bottom:12px;">Chọn chế độ làm bài</h2>
+    <div class="row">
+      <label class="opt-mode"><input type="radio" name="mode" value="practice" checked>
+        <span><b>Luyện tập</b><br><small>Biết đúng/sai ngay sau mỗi câu</small></span></label>
+      <label class="opt-mode"><input type="radio" name="mode" value="exam">
+        <span><b>Thi thử</b><br><small>Làm hết 69 câu, nộp bài mới chấm (tối đa 69 phút)</small></span></label>
+    </div>
+    <div class="row mt">
+      <label class="chk"><input type="checkbox" id="shuffleQ"> Trộn thứ tự câu hỏi</label>
+      <label class="chk"><input type="checkbox" id="shuffleA"> Trộn thứ tự đáp án</label>
+    </div>
+    <div class="center mt">
+      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="meta"><span id="counter">Câu 1/69</span><span id="timer"></span><span id="scoreLive"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="note" id="qnote"></div>
+    <div class="row spread mt">
+      <button class="btn ghost" id="btnPrev" onclick="go(-1)">← Câu trước</button>
+      <button class="btn ghost" id="btnGrid" onclick="toggleGrid()">Danh sách câu</button>
+      <button class="btn" id="btnNext" onclick="go(1)">Câu tiếp →</button>
+    </div>
+    <div class="grid hidden" id="grid"></div>
+    <div class="center mt">
+      <button class="btn hidden" id="btnSubmit" onclick="submitQuiz()">Nộp bài &amp; xem kết quả</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hidden" id="screen-result">
+    <div class="score">
+      <div class="big" id="finalScore">0/69</div>
+      <p id="finalMsg" style="margin-top:6px;color:#5a6b80;"></p>
+    </div>
+    <div class="row center mt" style="justify-content:center;">
+      <button class="btn" onclick="location.reload()">Làm lại từ đầu</button>
+      <button class="btn ghost hidden" id="btnRetryWrong" onclick="retryWrong()">Làm lại các câu sai</button>
+    </div>
+    <div class="review" id="review"></div>
+  </div>
+</div>
+
+<script>
+const DATA = [{"n": 1, "q": "Loại văn bản nào dưới đây là cơ sở để giải quyết tranh chấp lao động tập thể tại doanh nghiệp?", "options": {"A": "Thỏa ước lao động tập thể ngành", "B": "Luật lao động", "C": "Thỏa ước lao động tập thể doanh nghiệp", "D": "Cả A, B, C"}, "answer": "D"}, {"n": 2, "q": "Khi đình công xảy ra trong một doanh nghệp, cơ quan có trách nhiệm đứng ra giải quyết đình công phải:", "options": {"A": "Xúc tiến một cuộc thương lượng giữa hai bên", "B": "Kỷ luật người lao động", "C": "Kỷ luật người sử dụng lao động", "D": "Yêu cầu cơ quan an ninh can thiệp"}, "answer": "A"}, {"n": 3, "q": "Bất kỳ quyết định hành chính nào của tổ công tác liên ngành về giải quyết đình công có thể trở thành:", "options": {"A": "Không quan trọng đối với người lao động", "B": "Tiền lệ cho những cuộc đình công khác", "C": "Không quan trọng đối với người sử dụng lao động", "D": "Chỉ mang tính chất minh họa, không có thật"}, "answer": "B"}, {"n": 4, "q": "Trong doanh nghiệp quyền lãnh đạo đình công thuộc về:", "options": {"A": "Tổ chức đại diện cấp trên của người lao động", "B": "Hiệp hội doanh nghiệp", "C": "Tổ chức đại diện người lao động ở cơ sở", "D": "Tổ chức đại diện của người sử dụng lao động"}, "answer": "C"}, {"n": 5, "q": "Bộ Luật Lao động hiện nay của Việt Nam định nghĩa tranh chấp lao động là tranh chấp về:", "options": {"A": "Quyền, nghĩa vụ và lợi ích phát sinh giữa các bên trong quan hệ lao động", "B": "Quyền, nghĩa vụ và trách nhiệm phát sinh giữa các bên trong quan hệ lao động", "C": "Quyền và phạm vi tranh chấp phát sinh giữa các bên trong quan hệ lao động", "D": "Quyền khởi kiện và hòa giải phát sinh giữa các bên trong quan hệ lao động"}, "answer": "A"}, {"n": 6, "q": "Tranh chấp lao động về quyền là:", "options": {"A": "Tranh chấp về những nguyện vọng của người lao động", "B": "Tranh chấp về những điều khoản đã được thiết lập thành văn bản", "C": "Tranh chấp về những điều chỉnh của người sử dụng lao động", "D": "Tranh chấp về những điều khoản đang được thiết lập"}, "answer": "B"}, {"n": 7, "q": "Tranh chấp lao động về lợi ích là:", "options": {"A": "Tranh chấp về thực hiện Thỏa ước lao động tập thể", "B": "Tranh chấp về những điều khoản đã được thiết lập", "C": "Tranh chấp về những điều khoản chưa được thiết lập", "D": "Tranh chấp về thực hiện Nội quy lao động"}, "answer": "C"}, {"n": 8, "q": "Tranh chấp lao động cá nhân là:", "options": {"A": "Tranh chấp giữa những người quản lý với nhau", "B": "Tranh chấp giữa cán bộ công đoàn và người sử dụng lao động", "C": "Tranh chấp giữa những người lao động với nhau", "D": "Tranh chấp giữa cá nhân người lao động với người sử dụng lao động"}, "answer": "D"}, {"n": 9, "q": "Tranh chấp lao động tập thể là:", "options": {"A": "Tranh chấp giữa những người quản lý với nhau", "B": "Tranh chấp giữa người lao động và đại diện của họ", "C": "Tranh chấp giữa những người lao động với nhau", "D": "Tranh chấp giữa tập thể người lao động với người sử dụng lao động"}, "answer": "D"}, {"n": 10, "q": "Khi có tranh chấp lao động xảy ra,các bên nên làm đầu tiên là:", "options": {"A": "Tìm đến trọng tài", "B": "Tiến hành đình công", "C": "Tiến hành thương lượng", "D": "Ra tòa án"}, "answer": "C"}, {"n": 11, "q": "Quá trình xét xử trong giải quyết tranh chấp lao động do:", "options": {"A": "Cơ quan quản lý lao động nhà nước thực hiện", "B": "Tòa án tiến hành theo pháp luật tố tụng", "C": "Hội đồng trọng tài thực hiện", "D": "Công đoàn cấp trên thực hiện"}, "answer": "B"}, {"n": 12, "q": "Đình công là hành động:", "options": {"A": "Ngừng việc tạm thời của người lao động", "B": "Bỏ việc của người lao động", "C": "Làm việc cầm chừng của người lao động", "D": "Phản đối chính sách pháp luật của nhà nước"}, "answer": "A"}, {"n": 13, "q": "Hành động ngừng việc tạm thời của người lao động nhằm đạt được những yêu cầu trong quá trình giải quyết tranh chấp lao động được gọi là:", "options": {"A": "Bế xưởng", "B": "Đình công", "C": "Biểu tình", "D": "Lãn công"}, "answer": "B"}, {"n": 14, "q": "Đình công là:", "options": {"A": "Nhiệm vụ của người lao động", "B": "Nghĩa vụ của người lao động", "C": "Quyền của người lao động", "D": "Trách nhiệm của người lao động"}, "answer": "C"}, {"n": 15, "q": "Một trong những đặc điểm của đình công là:", "options": {"A": "Người sử dụng lao động đứng ra tổ chức", "B": "Người sử dụng lao động tham gia theo quy định", "C": "Đấu tranh cho lợi ích cá nhân", "D": "Người lao động tự nguyện tham gia"}, "answer": "D"}, {"n": 16, "q": "Đình công là hình thức:", "options": {"A": "Đấu tranh bằng vũ trang của người lao động", "B": "Đấu tranh không có tổ chức của người lao động", "C": "Đấu tranh liên minh của người lao động trong nhiều doanh nghiệp", "D": "Đấu tranh có tổ chức của người lao động"}, "answer": "D"}, {"n": 17, "q": "Để tổ chức đình công hợp pháp ,công đoàn phải:", "options": {"A": "Vận động người lao động từ những doanh nghiệp khác tham gia", "B": "Không công khai danh tính ban tổ chức", "C": "Tiến hành lấy ý kiến lao động bằng văn bản", "D": "Không cần thông báo cho người lao động"}, "answer": "C"}, {"n": 18, "q": "Người lao động tham gia vào đình công:", "options": {"A": "Được trả đủ lương", "B": "Không được hưởng lương", "C": "Được trừ vào ngày nghỉ hàng tuần", "D": "Được hưởng mức lương tối thiểu"}, "answer": "B"}, {"n": 19, "q": "Tranh chấp lao động được phân loại theo:", "options": {"A": "Chủ thể, nội dung", "B": "Tính chất, mức độ", "C": "Đối tượng, phạm vi", "D": "Trình độ, nhận thức"}, "answer": "A"}, {"n": 20, "q": "Tranh chấp lao động phát sinh khi có dấu hiệu:", "options": {"A": "Có một bên hành động đơn phương chống lại bên đối tác", "B": "Có sự tranh cãi giữa những người công nhân với nhau", "C": "Có những tranh luận giữa những người quản lý với nhau", "D": "Có yếu tố cạnh tranh giữa các công ty cùng nhau"}, "answer": "A"}, {"n": 21, "q": "Xét theo diễn biến của quá trình quan hệ lao động,tranh chấp lao động", "options": {"A": "Xuất phát từ nguyện vọng chính đáng của người lao động", "B": "Xuất phát từ những xung đột không được hòa giải", "C": "Xuất phát từ nguyện vọng chính đáng của người sử dụng lao động", "D": "Xuất phát từ quy định của pháp luật lao động"}, "answer": "B"}, {"n": 22, "q": "Vai trò hòa giải viên trong quy trình giải quyết tranh chấp lao động là:", "options": {"A": "Đưa ra các phán quyết về vụ tranh chấp", "B": "Đưa ra các quyết định về vụ tranh chấp", "C": "Giúp các bên giảm bớt thái độ thù địch", "D": "Kết luận đúng sai về vụ tranh chấp"}, "answer": "C"}, {"n": 23, "q": "Trọng tài viên trong quy trình giải quyết tranh chấp lao động là:", "options": {"A": "Do công đoàn thuê để quyết định về vụ tranh chấp", "B": "Do người lao động thuê để quyết định về vụ tranh chấp", "C": "Do người sử lao động thuê để quyết định về vụ tranh chấp", "D": "Bên trung gian thứ ba sẽ đưa ra quyết định về vụ tranh chấp"}, "answer": "D"}, {"n": 24, "q": "Một trong những đặc điểm của đình công khác với lãn công là:", "options": {"A": "Gắn với tranh chấp lao động", "B": "Có tổ chức", "C": "Đưa ra yêu sách với người sử dụng lao động", "D": "Ngừng việc tam thời và rời khỏi vị trí làm việc"}, "answer": "D"}, {"n": 25, "q": "Chức năng của hòa giải viên là:", "options": {"A": "Đưa ra giải quyết vấn đề của các bên", "B": "Hỗ trợ các bên tìm kiếm giải pháp giải quyết vấn đề", "C": "Phân định ai đúng/ ai sai trong từng vụ việc", "D": "Đưa ra những kết luận và phán quyết"}, "answer": "B"}, {"n": 26, "q": "Quy trình đúng khi tiến hành giải quyết khiếu nại, bất bình nội bộ;", "options": {"A": "Nhờ ngay cơ quan quản lý nhà nước can thiệp giải quyết", "B": "Họp đại diện công đoàn, người lao động, người sử dụng lao động để giải quyết", "C": "Người sử dụng lao động họp với người lao động để giải quyết", "D": "Người sử dụng lao động họp với công đoàn để giải quyết"}, "answer": "B"}, {"n": 27, "q": "Vai trò của hòa giải viên trong quy trình giải quyết tranh chấp lao động là:", "options": {"A": "Đưa ra các phán quyết về vụ tranh chấp", "B": "Đưa ra các quyết định về vụ tranh chấp", "C": "Giúp các bên giảm bớt thái độ thù địch", "D": "Kết luận đúng sai về vụ tranh chấp"}, "answer": "C"}, {"n": 28, "q": "Cơ quan, tổ chức nào sau đây KHÔNG có thẩm quyền giải quyết tranh chấp lao động:", "options": {"A": "Hòa giải viên lao động", "B": "Sở lao động thương binh và xã hội.", "C": "Hội đồng trọng tài lao động", "D": "Tòa án nhân dân"}, "answer": "B"}, {"n": 29, "q": "Người lao động yêu cầu tăng mức phụ cấp ăn trưa so với mức đang ký kết trong thỏa ước lao động tập thể nhưng không được đồng ý nên dẫn đến tranh chấp lao động. Đây là tranh chấp lao động về:", "options": {"A": "Động cơ", "B": "Quyền", "C": "Lợi ích", "D": "Mục đích"}, "answer": "C"}, {"n": 30, "q": "Có 8 người lao động, mỗi người đều đang có tranh chấp lao động với chủ sử dụng lao động liên quan đến lợi ích riêng của từng người. Theo cách phân loại về chủ thể, đây là tranh chấp lao động:", "options": {"A": "Cá nhân", "B": "Tập thể", "C": "Tổ chức", "D": "Quy mô"}, "answer": "A"}, {"n": 31, "q": "Khi xảy ra tranh chấp lao động tập thể, các bên cần tìm đến bên thứ ba để hỗ trợ. Bên thứ ba ở đây là:", "options": {"A": "Tổ chức đại diện người lao động", "B": "Công đoàn", "C": "Trung gian hòa giải", "D": "Hiệp hội"}, "answer": "C"}, {"n": 32, "q": "Trường hợp nào sau đây là tranh chấp lao động về lợi ích:", "options": {"A": "Tranh chấp do không ký hợp đồng lao động", "B": "Tranh chấp do chậm trả lương hàng tháng", "C": "Tranh chấp do không trả lương làm thêm giờ", "D": "Tranh chấp do việc xác lập mới về cách tính công lao động"}, "answer": "D"}, {"n": 33, "q": "Để tổ chức định công hợp pháp, công đoàn phải", "options": {"A": "Vận động người lao động từ những doanh nghiệp khác tham gia", "B": "Không công khai danh tính ban tổ chức", "C": "Tiến hành lấy ý kiến người lao động bằng văn bản", "D": "Không cần thông báo cho người sử dụng lao động"}, "answer": "C"}, {"n": 34, "q": "Người sử dụng lao động đang có tranh chấp lao động với công nhân Nguyễn Văn A về thực hiện điều khoản thanh toán tiền làm thêm giờ. Theo cách phân loại chủ thể, đây là tranh chấp lao động", "options": {"A": "Tập thể", "B": "Tập hợp", "C": "Cá nhân", "D": "Có tổ chức"}, "answer": "C"}, {"n": 35, "q": "Trách nhiệm từ phía tổ công tác liên ngành đối với đình công.", "options": {"A": "Khuyên người sử dụng lao động khước từ mọi yêu cầu", "B": "Khuyên người lao động sớm trở lại làm việc", "C": "Khuyên người sử dụng lao động đáp ứng mọi yêu cầu", "D": "Khuyên người lao động giữ nguyên hiện trường"}, "answer": "B"}, {"n": 36, "q": "Hình thức được sử dụng khi xảy ra tranh chấp lao động :", "options": {"A": "Chia sẻ thông tin", "B": "Tham vấn", "C": "Thương lượng", "D": "Tất cả đáp án đều đúng"}, "answer": "D"}, {"n": 37, "q": "Biện pháp doanh nghiệp nên sử dụng khi xảy ra đình công tự phát :", "options": {"A": "Chờ cơ quan quản lý nhà nước xuống giải quyết vấn đề", "B": "Kết hợp đối thoại với người lao động và thương lượng để giải quyết vấn đề", "C": "Liên hệ ngay với cơ quan quản lý nhà nước để họ giải quyết vấn đề", "D": "Sa thải những người lao động đứng ra tổ chức đình công"}, "answer": "B"}, {"n": 38, "q": "Một trong những lĩnh vực KHÔNG được phép đình công là :", "options": {"A": "Sản xuất và chế biến sản phẩm nông nghiệp", "B": "Cung cấp nước sạch, vệ sinh môi trường", "C": "Sản xuất may mặc và thực phẩm", "D": "Sản xuất linh kiện điện tử"}, "answer": "B"}, {"n": 39, "q": "Quy trình dùng khi tiến hành giải quyết khiếu nại, bất bình nội bộ:", "options": {"A": "Người sử dụng lao động họp với công đoàn để giải quyết", "B": "Họp đại diện công đoàn, người lao động, người sử dụng lao động để giải quyết", "C": "Người sử dụng lao động họp với người lao động để giải quyết", "D": "Nhờ ngay cơ quan quản lý nhà nước can thiệp giải quyết"}, "answer": "B"}, {"n": 40, "q": "Phân loại theo tình hình pháp lý thì đình công được chia thành :", "options": {"A": "Đình công bộ phận và đình công toàn bộ", "B": "Đình công tự nguyện và đình công không tự nguyên", "C": "Đình công hợp pháp và đình công bất hợp pháp", "D": "Đình công doanh nghiệp và đình công ngoài doanh nghiệp Câu"}, "answer": "C"}, {"n": 41, "q": "Đình công hợp pháp có đặc điểm là:", "options": {"A": "Có ít nhất hai công ty đồng tổ chức", "B": "Tiến hành trên phạm vi địa phương", "C": "Phải có nhiều tổ chức cùng tham gia", "D": "Chỉ tiến hành trong phạm vi một tổ chức"}, "answer": "D"}, {"n": 42, "q": "So với doanh nghiệp sử dụng ít lao động, doanh nghiệp sử dụng nhiều lao động thường có nguy cơ tranh chấp lao động:", "options": {"A": "Thấp hơn", "B": "Cao hơn", "C": "Không thay đổi", "D": "Ít thay đội"}, "answer": "B"}, {"n": 43, "q": "Biện pháp đầu tiên được sử dụng để giải quyết xung đột giữa người lao động và người sử dụng lao động :", "options": {"A": "Thương lượng", "B": "Hòa giải", "C": "Trọng tài", "D": "Tòa án"}, "answer": "A"}, {"n": 44, "q": "Để phòng ngừa xung đột, tranh chấp lao động trong doanh nghiệp, người sử dụng lao động nên :", "options": {"A": "Đưa ra những quy định chặt chẽ đối với người lao động", "B": "Sử dụng phong cách lănh đạo chuyên quyền để trấn át người lao động", "C": "Duy trì đối thoại thường xuyên với người lao động", "D": "Liên kết với các doanh nghiệp khác để hạn chế quyền lợi của người lao động"}, "answer": "C"}, {"n": 45, "q": "Đình công là :", "options": {"A": "Nhiệm vụ của người lao động", "B": "Nghĩa vụ của người lao động", "C": "Quyền của người lao động", "D": "Trách nhiệm của người lao động"}, "answer": "C"}, {"n": 46, "q": "Đình công là hành động :", "options": {"A": "Ngừng việc tạm thời của người lao động", "B": "Bỏ việc của người lao động", "C": "Làm việc cầm chủng của người lao động", "D": "Phản đối chính sách pháp luật của nhà nước"}, "answer": "A"}, {"n": 47, "q": "Hành động ngừng việc tạm thời của tập thể của người lao động nhằm đạt được những yêu cầu trong quá trình giải quyết tranh chấp lao động được gọi là :", "options": {"A": "Bề xưởng", "B": "Đình công", "C": "Biểu tình", "D": "Lần công"}, "answer": "B"}, {"n": 48, "q": "Đình công là :", "options": {"A": "Nhiệm vụ của người lao động", "B": "Nghĩa vụ của người lao động", "C": "Quyền của người lao động", "D": "Trách nhiệm của người lao động"}, "answer": "C"}, {"n": 49, "q": "Một trong những đặc điểm của đỉnh công là :", "options": {"A": "Người sử dụng lao động đứng ra tổ chức", "B": "Người lao động phải tham gia theo quy định", "C": "Đấu tranh cho lợi ích cá nhân", "D": "Người lao động tự nguyện tham gia"}, "answer": "D"}, {"n": 50, "q": "Đình công là biện pháp để :", "options": {"A": "Kết thúc quá trình đàm phán", "C": "Thực hiện hỏa giải lao động Giải quyết tranh chấp lao động", "D": "Duy trì sinh hoạt của người lao động"}, "answer": "C"}, {"n": 51, "q": "Đình công là hành động :", "options": {"A": "Có tổ chức của người sử dụng lao động", "B": "Có tổ chức của người lao động", "C": "Tự phát của người lao động", "D": "Tự phát của người sử dụng lao động"}, "answer": "B"}, {"n": 52, "q": "Đình công hợp pháp phải gắn với :", "options": {"A": "Tranh chấp lao động tập thể", "B": "Tranh chấp lao động cá nhân", "C": "Quá trình thương lượng", "D": "Quá trình đội thoại xã hội"}, "answer": "A"}, {"n": 53, "q": "Phạm vi tiên hành một cuộc đình công là :", "options": {"A": "Trong một doanh nghiệp", "B": "Trong nhiều doanh nghiệp củng ngành", "C": "Trong nhiều doanh nghiệp khác nhau", "D": "Ngoài doanh nghiệp"}, "answer": "A"}, {"n": 54, "q": "Người lao động trong một doanh nghiệp được phép tiến hành đinh công :", "options": {"A": "Trong bất kỳ lĩnh vực làm việc nào", "B": "Trong lĩnh vực làm việc được cho phép đình công", "C": "Ngoài phạm vi doanh nghiệp", "D": "Tại trụ sở cơ quan quản lý nhà nước về lao động"}, "answer": "B"}, {"n": 55, "q": "Đình công hợp pháp phải do :", "options": {"A": "Nhà nước tổ chức", "B": "Công ty tổ chức", "C": "Đại diện của người lao động tổ chức", "D": "Hiệp hội tổ chức"}, "answer": "C"}, {"n": 56, "q": "Đình công hợp pháp có đặc điểm là :", "options": {"A": "Có ít nhất hai công ty đồng tổ chức", "B": "Phải có nhiều tổ chức cùng tham gia", "C": "Tiến hành trên phạm vi địa phương", "D": "Chỉ tiến hành trong phạm vi một tổ chức"}, "answer": "D"}, {"n": 57, "q": "Đình công hợp pháp phải xuất phát từ :", "options": {"A": "Tranh chấp lao động cá nhân về lợi ích", "B": "Tranh chấp lao động tập thể về quyền", "C": "Tranh chấp lao động cá nhân về quyền", "D": "Tranh chấp lao động tập thể về lợi ích"}, "answer": "D"}, {"n": 58, "q": "Đình công bất hợp pháp được nhận ra khi có dấu hiệu :", "options": {"A": "Được lãnh đạo bởi Công đoàn", "B": "Xuất phát từ tranh chấp lao động tập thể về lợi ích", "C": "Không báo trước bằng văn bản cho chủ sử dụng lao động", "D": "Bảo trước bằng văn bản cho chủ sử dụng lao động"}, "answer": "C"}, {"n": 59, "q": "Dấu hiệu cho thấy một cuộc đình công bất hợp pháp :", "options": {"A": "Thông báo trước với người sử dụng lao động về cuộc đình công", "B": "Người lao động không tham gia làm việc", "C": "Gửi thông báo đình công đến cơ quan quản lý nhà nước về lao động", "D": "Không do tổ chức đại diện của người lao động đứng ra tổ chức"}, "answer": "D"}, {"n": 60, "q": "Doanh nghiệp và tập thể lao động bất đồng cách hiểu một điều khoản đã có trong TƯLĐTT. Đây là loại tranh chấp:", "options": {"A": "Cá nhân về quyền", "B": "Tập thể về quyền", "C": "Tập thể về lợi ích", "D": "Không phải tranh chấp lao động"}, "answer": "B"}, {"n": 61, "q": "Công nhân yêu cầu bổ sung phụ cấp bữa ăn, điều khoản chưa có trong pháp luật và TƯLĐTT. Đây là:", "options": {"A": "Cá nhân về quyền", "B": "Cá nhân về lợi ích", "C": "Tập thể về lợi ích", "D": "Tập thể về quyền"}, "answer": "C"}, {"n": 62, "q": "Yếu tố pháp lý phân biệt đình công hợp pháp với đình công trái pháp luật là:", "options": {"A": "Có tổ chức đại diện hợp pháp lãnh đạo", "B": "Kéo dài vô thời hạn", "C": "Nhằm chấm dứt quan hệ lao động", "D": "Phát sinh từ tranh chấp cá nhân"}, "answer": "A"}, {"n": 63, "q": "Biện pháp hiệu quả sớm nhất để ngăn bức xúc cá nhân tích tụ thành tranh chấp tập thể là:", "options": {"A": "Đối thoại định kỳ tại nơi làm việc, công khai thông tin", "B": "Tăng kỷ luật nội bộ", "C": "Chuyển ca dày hơn để ổn định sản xuất", "D": "Tạm dừng tuyển dụng"}, "answer": "A"}, {"n": 64, "q": "Một người lao động phát hiện doanh nghiệp chậm đóng BHXH làm ảnh hưởng quyền lợi của mình. Bước xử lý pháp lý phù hợp trước khi khởi kiện là:", "options": {"A": "Hòa giải theo trình tự luật định", "B": "Đình công để gây sức ép", "C": "Đơn phương chấm dứt hợp đồng ngay", "D": "Thương lượng tập thể về lợi ích"}, "answer": "A"}, {"n": 65, "q": "Doanh nghiệp yêu cầu làm 12 giờ/ ngày nhưng không trả lương làm thêm đúng quy định. Nguyên nhân gốc của tranh chấp thuộc nhóm:", "options": {"A": "Thời giờ làm việc - nghỉ ngơi và trả lương làm thêm", "B": "Điều kiện môi trường lao động", "C": "Phúc lợi ngoài lương", "D": "Tổ chức đại diện người lao động"}, "answer": "A"}, {"n": 66, "q": "Công đoàn kêu gọi đình công vì doanh nghiệp trả lương thấp hơn mức tối thiểu vùng (vi phạm pháp luật hiện hành). Nhận định đúng là:", "options": {"A": "Đình công này không hợp pháp vì xuất phát từ tranh chấp về quyền", "B": "Hợp pháp vì nhằm bảo vệ lợi ích tập thể", "C": "Hợp pháp nếu đa số lao động tán thành", "D": "Hợp pháp nếu báo trước 24 giờ"}, "answer": "A"}, {"n": 67, "q": "Khác biệt pháp lý điển hình giữa tranh chấp cá nhân và tranh chấp tập thể là:", "options": {"A": "Cá nhân thường về quyền; tập thể có thể về quyền hoặc lợi ích", "B": "Cả hai chỉ về lợi ích", "C": "Cả hai chỉ về quyền", "D": "Cá nhân luôn về lợi ích, tập thể luôn về quyền"}, "answer": "A"}, {"n": 68, "q": "Vai trò cốt lõi của bên thứ ba trong giải quyết tranh chấp/ bế tắc thương lượng là:", "options": {"A": "Ra quyết định thay một bên", "B": "Trung gian – hòa giải, hỗ trợ kỹ thuật và thông tin pháp lý", "C": "Tổ chức đình công hộ người lao động", "D": "Xử phạt hành chính các bên"}, "answer": "B"}, {"n": 69, "q": "Trong/ sau đình công, phản ứng nào của NSDLĐ phù hợp với yêu cầu pháp luật và ổn định quan hệ lao động:", "options": {"A": "Điều chuyển người lãnh đạo đình công sang địa bàn khác để răn đe", "B": "Đối thoại, phối hợp hòa giải và kế hoạch khôi phục hoạt động", "C": "Khấu trừ lương toàn bộ người tham gia đình công", "D": "Đóng cửa nhà xưởng vô thời hạn để giải quyết triệt để"}, "answer": "B"}];
+let mode = "practice", order = [], idx = 0, picked = {}, checkedPractice = {}, startAt = null, timerInt = null, finished = false;
+const EXAM_SECONDS = 69 * 60;
+const LETTERS = ["A","B","C","D"];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+function startQuiz(subset){
+  mode = document.querySelector('input[name="mode"]:checked') ? document.querySelector('input[name="mode"]:checked').value : mode;
+  let qs = subset ? subset.slice() : DATA.slice();
+  if(!subset && document.getElementById('shuffleQ').checked) shuffle(qs);
+  order = qs.map(q => {
+    let opts = LETTERS.map(L => ({letter: L, text: q.options[L]}));
+    if(!subset && document.getElementById('shuffleA').checked) shuffle(opts);
+    return { n: q.n, q: q.q, note: q.note || "", options: opts, answerText: q.options[q.answer] };
+  });
+  idx = 0; picked = {}; checkedPractice = {}; finished = false;
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  document.getElementById('btnSubmit').classList.toggle('hidden', mode !== 'exam');
+  startAt = Date.now();
+  clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick();
+  render();
+}
+function tick(){
+  if(finished) return;
+  const el = Math.floor((Date.now()-startAt)/1000);
+  const t = document.getElementById('timer');
+  if(mode === 'exam'){
+    const left = Math.max(0, EXAM_SECONDS - el);
+    t.textContent = "⏱ Còn " + String(Math.floor(left/60)).padStart(2,'0') + ":" + String(left%60).padStart(2,'0');
+    if(left <= 0) submitQuiz();
+  } else {
+    t.textContent = "⏱ " + String(Math.floor(el/60)).padStart(2,'0') + ":" + String(el%60).padStart(2,'0');
+  }
+}
+function render(){
+  const item = order[idx];
+  document.getElementById('counter').textContent = "Câu " + (idx+1) + "/" + order.length + " (câu " + item.n + ")";
+  document.getElementById('bar').style.width = ((idx+1)/order.length*100) + "%";
+  document.getElementById('qtext').textContent = item.q;
+  const box = document.getElementById('answers'); box.innerHTML = "";
+  item.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = "ans";
+    b.innerHTML = '<span class="tag">' + LETTERS[i] + '.</span>' ;
+    b.appendChild(document.createTextNode(o.text));
+    if(picked[idx] === i) b.classList.add('sel');
+    if(mode === 'practice' && checkedPractice[idx]){
+      if(o.text === item.answerText) b.classList.add('right');
+      else if(picked[idx] === i) b.classList.add('wrong');
+    }
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById('feedback');
+  if(mode === 'practice' && checkedPractice[idx]){
+    const ok = picked[idx] !== undefined && item.options[picked[idx]].text === item.answerText;
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    fb.textContent = ok ? "Đúng rồi!" : "Chưa đúng. Đáp án đúng: " + item.answerText;
+  } else { fb.className = "feedback"; fb.textContent = ""; }
+  const nt = document.getElementById('qnote');
+  if(item.note && (mode === 'exam' || checkedPractice[idx])) { nt.style.display = "block"; nt.textContent = item.note; }
+  else if(item.note && mode === 'practice' && checkedPractice[idx]) { nt.style.display = "block"; nt.textContent = item.note; }
+  else { nt.style.display = "none"; }
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === order.length - 1;
+  updateLive(); renderGrid();
+}
+function choose(i){
+  if(finished) return;
+  if(mode === 'practice' && checkedPractice[idx]) return;
+  picked[idx] = i;
+  if(mode === 'practice') checkedPractice[idx] = true;
+  render();
+}
+function updateLive(){
+  if(mode !== 'practice'){ document.getElementById('scoreLive').textContent = ""; return; }
+  let done = 0, right = 0;
+  order.forEach((it, i) => { if(checkedPractice[i]){ done++; if(picked[i] !== undefined && it.options[picked[i]].text === it.answerText) right++; } });
+  document.getElementById('scoreLive').textContent = done ? ("Đúng " + right + "/" + done) : "";
+}
+function go(d){ idx = Math.min(order.length-1, Math.max(0, idx + d)); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleGrid(){ document.getElementById('grid').classList.toggle('hidden'); }
+function renderGrid(){
+  const g = document.getElementById('grid'); g.innerHTML = "";
+  order.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    if(picked[i] !== undefined) b.classList.add('done');
+    if(i === idx) b.classList.add('cur');
+    b.onclick = () => { idx = i; render(); };
+    g.appendChild(b);
+  });
+}
+function submitQuiz(){
+  if(finished) return;
+  if(mode === 'practice'){ finish(); return; }
+  const un = order.length - Object.keys(picked).length;
+  if(un > 0 && !confirm("Bạn còn " + un + " câu chưa chọn đáp án. Nộp bài luôn nhé?")) return;
+  finish();
+}
+function finish(){
+  finished = true; clearInterval(timerInt);
+  let right = 0; const wrongIdx = [];
+  order.forEach((it, i) => {
+    const ok = picked[i] !== undefined && it.options[picked[i]].text === it.answerText;
+    if(ok) right++; else wrongIdx.push(i);
+  });
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = right + "/" + order.length;
+  const pct = Math.round(right / order.length * 100);
+  document.getElementById('finalMsg').textContent = "Đúng " + pct + "%" + (wrongIdx.length ? " — xem lại " + wrongIdx.length + " câu sai ở dưới nhé." : " — xuất sắc, đúng hết!");
+  const btn = document.getElementById('btnRetryWrong');
+  btn.classList.toggle('hidden', wrongIdx.length === 0);
+  const rv = document.getElementById('review'); rv.innerHTML = wrongIdx.length ? "<h3 style='margin-bottom:6px;'>Các câu làm sai / chưa làm:</h3>" : "";
+  wrongIdx.forEach(i => {
+    const it = order[i];
+    const div = document.createElement('div'); div.className = "item";
+    const your = picked[i] === undefined ? "(chưa chọn)" : it.options[picked[i]].text;
+    div.innerHTML = "<b>Câu " + it.n + ":</b> " + it.q + "<br><span class='yours'>Bạn chọn: " + your + "</span><br><span class='correct'>Đáp án đúng: " + it.answerText + "</span>" + (it.note ? "<br><small style='color:#8a6d1a'>" + it.note + "</small>" : "");
+    rv.appendChild(div);
+  });
+  window.scrollTo({top:0});
+}
+function retryWrong(){
+  const wrongKeys = order.filter((it, i) => !(picked[i] !== undefined && it.options[picked[i]].text === it.answerText)).map(it => it.n + "|" + it.q);
+  const subset = DATA.filter(q => wrongKeys.includes(q.n + "|" + q.q));
+  mode = 'practice';
+  startQuiz(subset);
+}
+</script>
+</body>
+</html>
